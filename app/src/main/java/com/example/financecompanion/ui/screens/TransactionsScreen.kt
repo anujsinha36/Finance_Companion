@@ -1,0 +1,307 @@
+package com.example.financecompanion.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.financecompanion.data.TransactionDTO
+import com.example.financecompanion.domain.util.TransactionData
+import com.example.financecompanion.ui.components.AppScaffold
+import com.example.financecompanion.ui.components.BottomNavItem
+import com.example.financecompanion.ui.components.DeleteConfirmationDialog
+import com.example.financecompanion.ui.components.TransactionItem
+import com.example.financecompanion.ui.theme.FinanceCompanionTheme
+import com.example.financecompanion.ui.viewmodel.TransactionUiState
+import com.example.financecompanion.ui.viewmodel.TransactionViewModel
+
+
+@Composable
+fun TransactionsScreen(
+    onAddTransaction: () -> Unit = {},
+    onEditTransaction: (Int) -> Unit = {},
+    currentScreen: BottomNavItem = BottomNavItem.Transaction,
+    onNavigate: (BottomNavItem)-> Unit,
+    viewModel: TransactionViewModel = hiltViewModel()
+) {
+    var searchQuery by remember { mutableStateOf("") }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var transactionToDelete by remember { mutableStateOf<TransactionDTO?>(null) }
+    val state = viewModel.uiState.collectAsStateWithLifecycle()
+    val uiState = state.value
+
+    DeleteConfirmationDialog(
+        showDialog = showDeleteDialog,
+        onDismiss = { showDeleteDialog = false },
+        onConfirm = {
+            transactionToDelete?.let { viewModel.deleteTransaction(it) }
+            showDeleteDialog = false
+        }
+    )
+
+    AppScaffold(
+        title = "The Ledger",
+        currentScreen = currentScreen,
+        onNavigate = onNavigate,
+        onFabClick = onAddTransaction
+    ) {innerPadding->
+        when(uiState){
+          is  TransactionUiState.Loading ->{
+              Box( modifier = Modifier
+                  .fillMaxSize()
+                  .padding(innerPadding),
+                  contentAlignment = Alignment.Center) {
+                  CircularProgressIndicator(
+                      modifier = Modifier.size(408.dp))
+              }
+            }
+          is  TransactionUiState.Error -> {
+              Box(modifier = Modifier
+                  .fillMaxSize()
+                  .padding(innerPadding),
+                  contentAlignment = Alignment.Center) {
+                  Text(
+                      text = uiState.message,
+                      style = MaterialTheme.typography.bodySmall,
+                      color = MaterialTheme.colorScheme.tertiary,
+                  )
+              }
+
+            }
+          is  TransactionUiState.Success -> {
+              val transactions = uiState.transactions
+              val filtered = remember(searchQuery, transactions) {
+                  if (searchQuery.isBlank()) transactions
+                  else transactions.filter {
+                      (it.note?:"").contains(searchQuery, ignoreCase = true) ||
+                              it.category.contains(searchQuery, ignoreCase = true)
+                  }
+              }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(innerPadding)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                ) {
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    TransactionsEditorialHeader(count = transactions.size)
+
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    TransactionSearchBar(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it }
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+
+                    TransactionListSection(
+                        transactions = filtered,
+                        onEdit = onEditTransaction,
+                        onDelete = {id->
+                            transactionToDelete = transactions.find { it.id == id }
+                            showDeleteDialog = true
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+            }
+
+        }
+    }
+}
+
+@Composable
+private fun TransactionsEditorialHeader(count: Int) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "TRANSACTION LOG",
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontSize = 14.sp,
+                letterSpacing = 1.4.sp,
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = "History & \nActivity",
+            style = MaterialTheme.typography.headlineLarge.copy(lineHeight = 44.sp),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = "Reviewing entries of your financial journey. Keep track of every detail.",
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = FontWeight.Normal,
+                fontSize = 15.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = 22.sp
+            )
+        )
+    }
+}
+
+@Composable
+private fun TransactionSearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(55.dp)
+            .background(
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = MaterialTheme.shapes.small
+            )
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+            BasicSearchTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                placeholder = "Search transactions...",
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun BasicSearchTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    // Using Material3 TextField in minimal/transparent style
+    // to match the design's "no box" input appearance
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = {
+            Text(
+                text = placeholder,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.Normal
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        textStyle = MaterialTheme.typography.bodyMedium,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor   = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
+            disabledContainerColor  = Color.Transparent,
+            focusedIndicatorColor   = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            cursorColor             = MaterialTheme.colorScheme.primary
+        ),
+        singleLine = true,
+        modifier = modifier
+    )
+}
+
+
+@Composable
+private fun TransactionListSection(
+    transactions: List<TransactionDTO>,
+    onEdit: (Int) -> Unit,
+    onDelete: (Int) -> Unit
+) {
+    if (transactions.isEmpty()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 48.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "No transactions found",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        return
+    }
+
+    // Wrap all items in a single surface container (Layer 1)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                MaterialTheme.colorScheme.surfaceContainerLow,
+                MaterialTheme.shapes.extraLarge
+            )
+            .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(0.dp)
+    ) {
+        transactions.forEachIndexed { index, tx ->
+            TransactionItem(
+                transaction = tx,
+                // Alternate rows: even index uses lowest surface for subtle rhythm
+                backgroundTint = if (index % 2 == 0)
+                    MaterialTheme.colorScheme.surfaceContainerLowest
+                else
+                    MaterialTheme.colorScheme.surfaceContainerLow,
+                onEdit = { onEdit(tx.id) },
+                onDelete = { onDelete(tx.id) }
+            )
+
+            if (index < transactions.lastIndex) {
+                Spacer(modifier = Modifier.height(19.dp))
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TransactionsScreenPreview() {
+    FinanceCompanionTheme {
+        TransactionsScreen(
+            onNavigate = {}
+        )
+    }
+}

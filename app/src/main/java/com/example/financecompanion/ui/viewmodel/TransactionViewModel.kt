@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.financecompanion.data.TransactionDTO
 import com.example.financecompanion.domain.repository.TransactionRepository
-import com.example.financecompanion.ui.model.AllocationUiState
+import com.example.financecompanion.domain.model.AllocationUiState
 import com.example.financecompanion.ui.screens.TransactionType
 import com.example.financecompanion.ui.theme.ChartPalette
 import dagger.hilt.android.lifecycle.HiltViewModel

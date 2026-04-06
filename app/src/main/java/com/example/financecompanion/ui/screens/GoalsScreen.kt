@@ -34,11 +34,6 @@ fun GoalsScreen(
     viewModel: GoalViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
-//    val budget by viewModel.monthlyBudget.collectAsState()
-//    val spentAmount by viewModel.currentMonthSpend.collectAsState()
-//
-//    val progressFraction = if (budget > 0) (spentAmount / budget).toFloat() else 0f
-//    val remaining = (budget - spentAmount).coerceAtLeast(0.0)
 
     AppScaffold(
         title = "The Ledger",
@@ -170,13 +165,13 @@ private fun MonthlyGoalSection(
             .padding(32.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        // Monthly saving goal input
+
         GoalInputField(
             value = budgetValue,
             onValueChange = onBudgetChange
         )
 
-        // Progress insight card (sits inside as Layer 2)
+
         ProgressInsightCard(
             spentAmount = "₹${String.format("%,.0f", spentAmount)}",
             goalAmount  = "₹${String.format("%,.0f", totalBudget)}",

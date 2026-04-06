@@ -1,9 +1,6 @@
 package com.example.financecompanion.domain.util
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Menu
-import androidx.compose.material.icons.outlined.ShoppingCart
-import androidx.compose.ui.graphics.vector.ImageVector
+
 import com.example.financecompanion.R
 import com.example.financecompanion.ui.screens.TransactionType
 

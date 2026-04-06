@@ -107,9 +107,6 @@ fun InsightsScreen(
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  Editorial Header
-// ─────────────────────────────────────────────────────────────────────────────
 
 @Composable
 private fun InsightsEditorialHeader(
@@ -203,7 +200,7 @@ private fun MonthlyTrendCard(
             }
         }
 
-        // Sparkline chart
+
         SparklineBarChart(
             data = data.monthlyTrend.map { it.value },
             modifier = Modifier
@@ -211,7 +208,7 @@ private fun MonthlyTrendCard(
                 .height(160.dp)
         )
 
-        // Month labels
+
         Row(
             modifier = Modifier.fillMaxWidth(),
         ) {

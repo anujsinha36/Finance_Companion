@@ -37,12 +37,11 @@ import com.example.financecompanion.ui.components.AllocationItem
 import com.example.financecompanion.ui.components.AppScaffold
 import com.example.financecompanion.ui.components.BottomNavItem
 import com.example.financecompanion.ui.components.TransactionItem
-import com.example.financecompanion.ui.model.AllocationUiState
+import com.example.financecompanion.domain.model.AllocationUiState
 import com.example.financecompanion.ui.theme.FinanceCompanionTheme
 import com.example.financecompanion.ui.theme.ManropeFamily
 import com.example.financecompanion.ui.viewmodel.TransactionUiState
 import com.example.financecompanion.ui.viewmodel.TransactionViewModel
-
 
 @Composable
 fun HomeDashboardScreen(
@@ -61,7 +60,7 @@ fun HomeDashboardScreen(
         onFabClick = onAddTransaction,
         onNavigate = onNavigate
     ) {innerPadding->
-        // Scrollable content with top/bottom padding for bars
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -95,7 +94,7 @@ fun HomeDashboardScreen(
                         onTypeChange = { viewModel.setTransactionType(it) }
                     )
 
-                    // Passing latest 3 transactions to the recent section
+
                     RecentTransactionSection(
                         onViewAll = {onNavigate(BottomNavItem.Transaction)},
                         recentTransactions = transactions.sortedByDescending { it.date }.take(3)
@@ -152,7 +151,6 @@ private fun NetWorthHeroSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        // Large balance display with primary decimal highlight
         Text(
             text = buildAnnotatedString {
                 val displayStyle = MaterialTheme.typography.displayLarge

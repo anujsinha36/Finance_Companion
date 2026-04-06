@@ -215,8 +215,7 @@ private fun BasicSearchTextField(
     placeholder: String,
     modifier: Modifier = Modifier
 ) {
-    // Using Material3 TextField in minimal/transparent style
-    // to match the design's "no box" input appearance
+
     TextField(
         value = value,
         onValueChange = onValueChange,
@@ -266,7 +265,6 @@ private fun TransactionListSection(
         return
     }
 
-    // Wrap all items in a single surface container (Layer 1)
     Column(
         modifier = Modifier
             .fillMaxWidth()

@@ -3,6 +3,7 @@ package com.example.financecompanion.ui.components
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ fun TransactionDateSelection(
     if (isOpen) {
         DatePickerDialog(
             onDismissRequest = onDismiss,
+            modifier = Modifier.padding(horizontal = 16.dp),
             confirmButton = {
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { millis ->

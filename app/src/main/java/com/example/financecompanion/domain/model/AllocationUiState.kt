@@ -1,4 +1,4 @@
-package com.example.financecompanion.ui.model
+package com.example.financecompanion.domain.model
 
 import androidx.compose.ui.graphics.Color
 

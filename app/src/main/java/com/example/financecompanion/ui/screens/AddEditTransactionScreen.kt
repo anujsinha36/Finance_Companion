@@ -99,12 +99,12 @@ fun AddEditTransactionScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-
             ) {
                 // Amount Input
                 AmountHeroSection(
@@ -149,7 +149,7 @@ fun AddEditTransactionScreen(
                         )
                     }
 
-                    // Date card (Time removed per spec)
+
                     DateCard(
                         date = SimpleDateFormat(
                             "MMM d, yyyy",
@@ -158,11 +158,12 @@ fun AddEditTransactionScreen(
                         onDateClick = { showDatePicker = true }
                     )
 
-                    // Notes field
+
                     NotesCard(
                         note = note,
                         onNoteChange = { note = it }
                     )
+                    Spacer(modifier = Modifier.height(120.dp))
                 }
             }
             SaveTransactionButton(
@@ -208,7 +209,7 @@ private fun AmountHeroSection(
             .fillMaxWidth()
             .padding(horizontal = 24.dp)
     ) {
-        // Label
+
         Text(
             text = "Transaction Amount",
             style = MaterialTheme.typography.labelMedium,
@@ -216,12 +217,12 @@ private fun AmountHeroSection(
             modifier = Modifier.padding(top = 32.dp, bottom = 8.dp)
         )
 
-        // Amount input row
+
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth()
         ) {
-            // Currency symbol
+
             Text(
                 text = currencySymbol,
                 style = MaterialTheme.typography.displayLarge.copy(
@@ -231,7 +232,7 @@ private fun AmountHeroSection(
             )
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Minimal amount text field
+
             TextField(
                 value = amount,
                 onValueChange = { v ->
@@ -326,7 +327,7 @@ private fun CategoryCard(
             )
             .padding(24.dp)
     ) {
-        // Form label
+
         Text(
             text = "Category",
             style = MaterialTheme.typography.labelMedium,
@@ -335,7 +336,7 @@ private fun CategoryCard(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Category selector row
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -347,7 +348,7 @@ private fun CategoryCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Category icon badge
+
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -366,7 +367,7 @@ private fun CategoryCard(
                         )
                 }
 
-                // Only heading text per spec – no subtitle
+
                 Text(
                     text = category,
                     style = MaterialTheme.typography.headlineSmall.copy(fontSize = 16.sp),
@@ -556,17 +557,3 @@ fun AddEditTransactionScreenPreview() {
     }
 }
 
-//@Preview(showBackground = true)
-//@Composable
-//fun EditTransactionScreenPreview() {
-//    FinanceCompanionTheme {
-//        AddEditTransaction(
-//            isEditMode = true,
-//            initialAmount = "124.50",
-//            initialType = TransactionType.Expense,
-//            initialCategory = "Dining & Food",
-//            initialDate = "Apr 2, 2025",
-//            initialNote = "Dinner with the team at Foundry Kitchen."
-//        )
-//    }
-//}

@@ -30,9 +30,8 @@ fun NavGraph(){
             popUpTo(navController.graph.startDestinationId) {
                 saveState = true
             }
-            // Avoid multiple copies of the same destination
+
             launchSingleTop = true
-            // Restore state when re-selecting a previous item
             restoreState = true
         }
     }

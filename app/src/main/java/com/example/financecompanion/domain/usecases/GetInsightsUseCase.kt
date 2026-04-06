@@ -55,7 +55,7 @@ class GetInsightsUseCase @Inject constructor() {
         val prevVal = if (finalTrend.size > 1) finalTrend[finalTrend.size - 2].amount else 0.0
         val change = if (prevVal > 0) (((currentVal - prevVal) / prevVal) * 100).toInt().coerceAtMost(100) else 0
 
-        // --- 2. Top Category Logic ---
+//        Top Category Logic
         val spendCal = Calendar.getInstance().apply { add(Calendar.MONTH, spendMonthOffset) }
         val monthExpenses = expenses.filter {
             val tCal = Calendar.getInstance().apply { timeInMillis = it.date }
@@ -69,7 +69,7 @@ class GetInsightsUseCase @Inject constructor() {
             .mapValues { it.value.sumOf { t -> t.amount } }
             .maxByOrNull { it.value }
 
-        // --- 3. Habit Detection (Note Grouping) ---
+        //  Habit Detection (Note Grouping)
         val habitNote = expenses.filter { !it.note.isNullOrBlank() }
             .groupBy { it.note?.trim()?.lowercase(Locale.getDefault()) ?: "" }
             .maxByOrNull { it.value.size }

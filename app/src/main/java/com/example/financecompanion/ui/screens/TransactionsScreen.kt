@@ -2,6 +2,8 @@ package com.example.financecompanion.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,7 +44,7 @@ fun TransactionsScreen(
     onAddTransaction: () -> Unit = {},
     onEditTransaction: (Int) -> Unit = {},
     currentScreen: BottomNavItem = BottomNavItem.Transaction,
-    onNavigate: (BottomNavItem)-> Unit,
+    onNavigate: (BottomNavItem) -> Unit,
     viewModel: TransactionViewModel = hiltViewModel()
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -65,72 +67,127 @@ fun TransactionsScreen(
         currentScreen = currentScreen,
         onNavigate = onNavigate,
         onFabClick = onAddTransaction
-    ) {innerPadding->
-        when(uiState){
-          is  TransactionUiState.Loading ->{
-              Box( modifier = Modifier
-                  .fillMaxSize()
-                  .padding(innerPadding),
-                  contentAlignment = Alignment.Center) {
-                  CircularProgressIndicator(
-                      modifier = Modifier.size(408.dp))
-              }
+    ) { innerPadding ->
+        when (uiState) {
+            is TransactionUiState.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(408.dp)
+                    )
+                }
             }
-          is  TransactionUiState.Error -> {
-              Box(modifier = Modifier
-                  .fillMaxSize()
-                  .padding(innerPadding),
-                  contentAlignment = Alignment.Center) {
-                  Text(
-                      text = uiState.message,
-                      style = MaterialTheme.typography.bodySmall,
-                      color = MaterialTheme.colorScheme.tertiary,
-                  )
-              }
+
+            is TransactionUiState.Error -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = uiState.message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
 
             }
-          is  TransactionUiState.Success -> {
-              val transactions = uiState.transactions
-              val filtered = remember(searchQuery, transactions) {
-                  if (searchQuery.isBlank()) transactions
-                  else transactions.filter {
-                      (it.note?:"").contains(searchQuery, ignoreCase = true) ||
-                              it.category.contains(searchQuery, ignoreCase = true)
-                  }
-              }
 
-                Column(
+            is TransactionUiState.Success -> {
+                val transactions = uiState.transactions
+                val filtered = remember(searchQuery, transactions) {
+                    if (searchQuery.isBlank()) transactions
+                    else transactions.filter {
+                        (it.note ?: "").contains(searchQuery, ignoreCase = true) ||
+                                it.category.contains(searchQuery, ignoreCase = true)
+                    }
+                }
+
+                LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(innerPadding)
-                        .verticalScroll(rememberScrollState())
                         .padding(horizontal = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    TransactionsEditorialHeader(count = transactions.size)
-
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    TransactionSearchBar(
+                    item { Spacer(modifier = Modifier.height(16.dp)) }
+                    item { TransactionsEditorialHeader(count = transactions.size) }
+                    item { Spacer(modifier = Modifier.height(32.dp)) }
+                    item { TransactionSearchBar(
                         query = searchQuery,
                         onQueryChange = { searchQuery = it }
-                    )
+                    ) }
+                    item { Spacer(modifier = Modifier.height(24.dp)) }
 
-                    Spacer(modifier = Modifier.height(24.dp))
-
-
-                    TransactionListSection(
-                        transactions = filtered,
-                        onEdit = onEditTransaction,
-                        onDelete = {id->
-                            transactionToDelete = transactions.find { it.id == id }
-                            showDeleteDialog = true
+                    if (filtered.isEmpty()){
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 48.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "No transactions found",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
-                    )
+                    }else{
+                        itemsIndexed(
+                            items = filtered,
+                            key = {_, tx -> tx.id}
+                        ){index, tx->
+                            val isFirst = index == 0
+                            val isLast = index == filtered.lastIndex
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                            Box(
+                                modifier = Modifier
+                                    .background(
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        shape = when {
+                                            isFirst && isLast -> MaterialTheme.shapes.extraLarge
+                                            isFirst -> RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                                            isLast -> RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
+                                            else -> androidx.compose.ui.graphics.RectangleShape
+                                        }
+                                    )
+                                    .padding(horizontal = 8.dp)
+                                    .padding(
+                                        top = if (isFirst) 8.dp else 0.dp,
+                                        bottom = if (isLast) 8.dp else 0.dp
+                                    )
+                            ) {
+                                Column {
+                                    TransactionItem(
+                                        transaction = tx,
+                                        // Alternating tint logic remains the same
+                                        backgroundTint = if (index % 2 == 0)
+                                            MaterialTheme.colorScheme.surfaceContainerLowest
+                                        else
+                                            MaterialTheme.colorScheme.surfaceContainerLow,
+                                        onEdit = { onEditTransaction(tx.id) },
+                                        onDelete = {
+                                            transactionToDelete = tx
+                                            showDeleteDialog = true
+                                        }
+                                    )
+                                    if (!isLast) {
+                                        Spacer(modifier = Modifier.height(16.dp))
+                                    }
+                                }
+
+                            }
+                        }
+                    }
+
+                 item { Spacer(modifier = Modifier.height(8.dp)) }
                 }
             }
 
@@ -230,69 +287,18 @@ private fun BasicSearchTextField(
         },
         textStyle = MaterialTheme.typography.bodyMedium,
         colors = TextFieldDefaults.colors(
-            focusedContainerColor   = Color.Transparent,
+            focusedContainerColor = Color.Transparent,
             unfocusedContainerColor = Color.Transparent,
-            disabledContainerColor  = Color.Transparent,
-            focusedIndicatorColor   = Color.Transparent,
+            disabledContainerColor = Color.Transparent,
+            focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
-            cursorColor             = MaterialTheme.colorScheme.primary
+            cursorColor = MaterialTheme.colorScheme.primary
         ),
         singleLine = true,
         modifier = modifier
     )
 }
 
-
-@Composable
-private fun TransactionListSection(
-    transactions: List<TransactionDTO>,
-    onEdit: (Int) -> Unit,
-    onDelete: (Int) -> Unit
-) {
-    if (transactions.isEmpty()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 48.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "No transactions found",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        return
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                MaterialTheme.colorScheme.surfaceContainerLow,
-                MaterialTheme.shapes.extraLarge
-            )
-            .padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(0.dp)
-    ) {
-        transactions.forEachIndexed { index, tx ->
-            TransactionItem(
-                transaction = tx,
-                // Alternate rows: even index uses lowest surface for subtle rhythm
-                backgroundTint = if (index % 2 == 0)
-                    MaterialTheme.colorScheme.surfaceContainerLowest
-                else
-                    MaterialTheme.colorScheme.surfaceContainerLow,
-                onEdit = { onEdit(tx.id) },
-                onDelete = { onDelete(tx.id) }
-            )
-
-            if (index < transactions.lastIndex) {
-                Spacer(modifier = Modifier.height(19.dp))
-            }
-        }
-    }
-}
 
 @Preview(showBackground = true)
 @Composable

@@ -9,9 +9,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.financecompanion.domain.util.TransactionData
 import com.example.financecompanion.ui.screens.TransactionType
+import com.example.financecompanion.ui.theme.FinanceCompanionTheme
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -43,5 +45,21 @@ fun TransactionDateSelection(
         ) {
             DatePicker(state = state)
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@RequiresApi(Build.VERSION_CODES.O)
+@Preview
+@Composable
+fun PreviewTransactionDateSelection(){
+    val state = rememberDatePickerState()
+    FinanceCompanionTheme {
+        TransactionDateSelection(
+            state = state,
+            isOpen = true,
+            onDismiss = {},
+            onConfirm = {}
+        ) 
     }
 }

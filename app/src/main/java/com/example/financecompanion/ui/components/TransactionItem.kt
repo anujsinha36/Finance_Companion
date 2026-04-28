@@ -184,7 +184,7 @@ fun PreviewTransactionItem(){
             id = 0,
             amount = 200.toDouble(),
             type = "Expense",
-            category = "Enetertianment",
+            category = "Entertainment",
             date = System.currentTimeMillis(),
             note = "Netlifx Subsription"
         )
